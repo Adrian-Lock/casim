@@ -1,6 +1,6 @@
 module activation
   use variable_precision, only: wp
-  use mphys_constants, only: fixed_cloud_number
+  use mphys_inputs_mod, only: ndrop_atmos
   use mphys_parameters, only: C1, K1, cloud_params, zero_real_wp
   use mphys_switches, only: iopt_act, iopt_inuc, aero_index,   &
        l_warm,              &
@@ -70,7 +70,7 @@ contains
     real(wp), intent(out) :: activated_cloud, activated_arg
     ! Local Variables
 
-    real(wp) :: cloud_number_work, cloud_number_work_old, cloud_mass_work
+    real(wp) :: specified_cloud_number, cloud_number_work, cloud_number_work_old, cloud_mass_work
     real(wp) :: cloud_radius_work, smax_cloud, smax_act
     real(wp) :: active, rcrit, nccn_active, dactive,nccn_dactive
     real(wp) :: Nd, rm, sigma, density
@@ -107,9 +107,10 @@ contains
     !--------------------------------------------------------------------------
     IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
 
+    specified_cloud_number = ndrop_atmos
     ! Apply RP scheme
     if ( l_rp2_casim ) then
-        fixed_cloud_number = fixed_cloud_number_rp
+        specified_cloud_number = fixed_cloud_number_rp
     endif
 
     cf_thresh = cfliq_small ! should be a small number, shouldn't matter too much
@@ -210,7 +211,7 @@ contains
     select case(iopt_act)
     case default
       ! fixed number
-      active=fixed_cloud_number
+      active=specified_cloud_number
     case(1)
       ! activate 100% aerosol
       active=sum(aerophys%N(:))

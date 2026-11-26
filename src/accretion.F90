@@ -5,7 +5,7 @@ module accretion
   use mphys_switches, only: i_ql, i_qr, i_nl, l_2mc, &
        l_aacc, i_am4, i_am5, l_process, active_rain, isol, l_preventsmall, &
        l_prf_cfrac, i_cfl, i_cfr, l_kk00
-  use mphys_constants, only: fixed_cloud_number
+  use mphys_inputs_mod, only: ndrop_atmos
   use mphys_parameters, only: hydro_params
 ! use mphys_parameters, only: p1, p2, p3, rain_params
   use process_routines, only: process_rate, i_pracw, i_aacw
@@ -56,7 +56,7 @@ contains
 !   real(wp) :: m1, m2, m3, dm1, dm2, dm3
 
     real(wp) :: cloud_mass
-    real(wp) :: cloud_number
+    real(wp) :: cloud_number, specified_cloud_number
     real(wp) :: rain_mass
 !   real(wp) :: rain_number
 !   real(wp) :: rain_m3
@@ -79,9 +79,10 @@ contains
     !--------------------------------------------------------------------------
     IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
 
+    specified_cloud_number = ndrop_atmos
     ! Apply RP scheme
     if ( l_rp2_casim ) then
-        fixed_cloud_number = fixed_cloud_number_rp
+        specified_cloud_number = fixed_cloud_number_rp
     endif
 
     do k = 1, ubound(qfields,1)
@@ -109,7 +110,7 @@ contains
        if (l_2mc ) then
           cloud_number=qfields(k, i_nl) / cf_liquid
        else
-          cloud_number=fixed_cloud_number / cf_liquid !check that fixed_cloud_number is grid mean
+          cloud_number=specified_cloud_number / cf_liquid !check that fixed_cloud_number is grid mean
        end if
        
     

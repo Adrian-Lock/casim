@@ -5,7 +5,7 @@ module autoconversion
        l_2mr, l_aaut, i_am4, i_am5, cloud_params, rain_params, l_process, &
        l_separate_rain, l_preventsmall, l_prf_cfrac, i_cfl, l_kk00
 ! use mphys_switches, only: m3r, l_3mr
-  use mphys_constants, only: fixed_cloud_number
+  use mphys_inputs_mod, only: ndrop_atmos
   use mphys_parameters, only: rain_params
 ! use mphys_parameters, only: mu_aut
   use process_routines, only: process_rate, i_praut, i_aaut
@@ -40,7 +40,7 @@ contains
     real(wp) :: dmass, dnumber1, dnumber2, damass
 !   real(wp) :: dm1,dm2,dm3
     real(wp) :: cloud_mass
-    real(wp) :: cloud_number
+    real(wp) :: cloud_number, specified_cloud_number
 !   real(wp) :: p1, p2, p3
 !   real(wp) :: k1, k2, k3
     real(wp) :: mu_qc ! < cloud shape parameter (currently only used diagnostically here)
@@ -58,9 +58,10 @@ contains
     !--------------------------------------------------------------------------
     IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
 
+    specified_cloud_number = ndrop_atmos
     ! Apply RP scheme
     if ( l_rp2_casim ) then
-        fixed_cloud_number = fixed_cloud_number_rp
+        specified_cloud_number = fixed_cloud_number_rp
     end if
 
    do k = 1, ubound(qfields,1)
@@ -83,7 +84,7 @@ contains
     if (l_2mc) then
       cloud_number=qfields(k, i_nl)/cf_liquid
     else
-      cloud_number=fixed_cloud_number
+      cloud_number=specified_cloud_number
     end if
 
     if (cloud_mass *cf_liquid> ql_small .and. &
